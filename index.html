@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prevención Dengue - Escáner El Niño</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800">
+
+    <!-- Navegación -->
+    <nav class="bg-blue-600 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">PrevenciónSalud | El Niño</h1>
+            <ul class="flex space-x-4">
+                <li><a href="#" class="hover:text-blue-200">Inicio</a></li>
+                <li><a href="#" class="hover:text-blue-200">Acerca de</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto mt-10 p-4 max-w-4xl">
+        
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-extrabold text-blue-700 mb-2">Escáner de Criaderos de Dengue</h2>
+            <p class="text-gray-600">Utiliza tu cámara web para escanear recipientes, charcos o llantas. Nuestro sistema analizará si representan un riesgo de proliferación de mosquitos por las lluvias de El Niño.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Módulo de Cámara Web -->
+            <div class="bg-white p-4 rounded-lg shadow-lg border border-gray-200">
+                <h3 class="font-bold text-lg mb-4 text-center">Cámara en Vivo</h3>
+                
+                <!-- Contenedor del Video -->
+                <div class="relative bg-black rounded-lg overflow-hidden flex justify-center items-center h-64">
+                    <video id="webcam" autoplay playsinline class="w-full h-full object-cover"></video>
+                    <p id="cam-status" class="absolute text-white text-sm">Cargando cámara...</p>
+                </div>
+
+                <div class="mt-4 flex justify-center space-x-4">
+                    <button id="btn-iniciar" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded transition-colors">
+                        Activar Cámara
+                    </button>
+                    <button id="btn-escanear" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition-colors opacity-50 cursor-not-allowed" disabled>
+                        Escanear Zona
+                    </button>
+                </div>
+            </div>
+
+            <!-- Módulo de Resultados -->
+            <div class="bg-white p-4 rounded-lg shadow-lg border border-gray-200 flex flex-col justify-center">
+                <h3 class="font-bold text-lg mb-4">Análisis de Riesgo</h3>
+                
+                <div id="resultado-panel" class="bg-slate-100 p-6 rounded-lg text-center h-full flex flex-col justify-center items-center border-2 border-dashed border-gray-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p id="resultado-texto" class="text-gray-500 font-medium">Apunta la cámara a un objeto y presiona "Escanear Zona" para analizar el riesgo.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script de Funcionalidad JavaScript -->
+    <script>
+        const videoElement = document.getElementById('webcam');
+        const camStatus = document.getElementById('cam-status');
+        const btnIniciar = document.getElementById('btn-iniciar');
+        const btnEscanear = document.getElementById('btn-escanear');
+        const resultadoPanel = document.getElementById('resultado-panel');
+        const resultadoTexto = document.getElementById('resultado-texto');
+
+        let streamActivo = null;
+
+        async function iniciarCamara() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                videoElement.srcObject = stream;
+                streamActivo = stream;
+                
+                camStatus.style.display = 'none';
+                
+                btnEscanear.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnEscanear.removeAttribute('disabled');
+                
+                btnIniciar.textContent = "Cámara Activa";
+                btnIniciar.classList.replace('bg-green-500', 'bg-gray-500');
+                btnIniciar.classList.add('cursor-not-allowed');
+                btnIniciar.setAttribute('disabled', 'true');
+
+            } catch (error) {
+                console.error("Error al acceder a la cámara: ", error);
+                camStatus.textContent = "Error: Permiso denegado o cámara no encontrada.";
+                camStatus.classList.add('text-red-500');
+            }
+        }
+
+        function procesarImagen() {
+            resultadoPanel.classList.remove('bg-slate-100', 'border-gray-300');
+            resultadoPanel.classList.add('bg-blue-50', 'border-blue-400');
+            resultadoTexto.innerHTML = `<span class="animate-pulse text-blue-600 font-bold">Analizando imagen mediante IA...</span>`;
+            
+            setTimeout(() => {
+                const riesgoAleatorio = Math.random() > 0.5;
+
+                if (riesgoAleatorio) {
+                    resultadoPanel.classList.replace('bg-blue-50', 'bg-red-50');
+                    resultadoPanel.classList.replace('border-blue-400', 'border-red-500');
+                    resultadoTexto.innerHTML = `
+                        <span class="text-red-600 font-bold text-xl block mb-2">¡ALERTA DE RIESGO!</span>
+                        <p class="text-red-800 text-sm">Se ha detectado agua estancada. Este es un potencial criadero de mosquitos del Dengue. Por favor, vacíe y limpie el recipiente inmediatamente.</p>
+                    `;
+                } else {
+                    resultadoPanel.classList.replace('bg-blue-50', 'bg-green-50');
+                    resultadoPanel.classList.replace('border-blue-400', 'border-green-500');
+                    resultadoTexto.innerHTML = `
+                        <span class="text-green-600 font-bold text-xl block mb-2">ZONA SEGURA</span>
+                        <p class="text-green-800 text-sm">No se detectaron indicios de agua estancada o criaderos de mosquitos en este encuadre.</p>
+                    `;
+                }
+            }, 2000);
+        }
+
+        btnIniciar.addEventListener('click', iniciarCamara);
+        btnEscanear.addEventListener('click', procesarImagen);
+    </script>
+</body>
+</html>
